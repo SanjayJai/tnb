@@ -1,5 +1,5 @@
 'use strict';
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const serviceData = [
  {name:'Full Title Search',label:'A COMPLETE PICTURE',title:'Follow the history.<br>Find the details.',copy:'Research ownership and relevant recorded instruments within your agreed search period, jurisdiction, and product requirements.',points:['Ownership and vesting documents','Deeds, mortgages, and releases','Relevant liens and judgments']},
@@ -32,8 +32,52 @@ let currentSlide=0,paused=reduced,timer;const video=$('#hero-video');
 function schedule(){clearInterval(timer);if(!paused&&!document.hidden)timer=setInterval(()=>showSlide((currentSlide+1)%3),8500);}
 function showSlide(i){currentSlide=(i+3)%3;$('#hero-title').innerHTML=slides[currentSlide][0];$('#hero-description').textContent=slides[currentSlide][1];$$('[data-slide]').forEach((b,n)=>{b.classList.toggle('active',n===currentSlide);if(n===currentSlide)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});video.poster=slides[currentSlide][3];video.src=slides[currentSlide][2];if(!paused)video.play().catch(()=>{});schedule();}
 if(video){if(!reduced)video.play().catch(()=>{});$$('[data-slide]').forEach(b=>b.addEventListener('click',()=>showSlide(Number(b.dataset.slide))));$('#next-slide').addEventListener('click',()=>showSlide(currentSlide+1));$('#previous-slide').addEventListener('click',()=>showSlide(currentSlide-1));$('#video-toggle').addEventListener('click',()=>{paused=!paused;$('#video-toggle').textContent=paused?'▶':'Ⅱ';$('#video-toggle').setAttribute('aria-label',paused?'Play video and slideshow':'Pause video and slideshow');if(paused)video.pause();else video.play().catch(()=>{});schedule();});if(reduced){$('#video-toggle').textContent='▶';$('#video-toggle').setAttribute('aria-label','Play video and slideshow');}document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else if(!paused)video.play().catch(()=>{});schedule();});schedule();}
-const form=$('#quote-form');form?.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);if(data.get('website'))return;const fields=['name','company','email','phone','service','jurisdiction','volume','turnaround','message'];const content='TNB TITLE SEARCH SERVICES\nInquiry draft — prepared locally, not submitted\n\n'+fields.map(k=>k.toUpperCase()+': '+(data.get(k)||'Not specified')).join('\n\n');const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TNB-title-research-inquiry.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#form-status').textContent='Your inquiry draft has been downloaded. This presentation website does not send or save your information. Share it with TNB through their confirmed business contact channel.';});
-$('#service-quote')?.addEventListener('click',e=>{const selected=e.currentTarget.dataset.selected||'Full Title Search';try{sessionStorage.setItem('tnb-service',selected);}catch{}if(form)form.elements.service.value=selected;});if(form){let selected;try{selected=sessionStorage.getItem('tnb-service');}catch{}if(selected){form.elements.service.value=selected;try{sessionStorage.removeItem('tnb-service');}catch{}}}
+const usStates=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
+const form=$('#quote-form');
+if(form){
+ const stateSel=form.querySelector('#field-state');
+ if(stateSel&&stateSel.options.length<=1){
+  usStates.forEach(st=>{const o=document.createElement('option');o.value=st;o.textContent=st;stateSel.appendChild(o);});
+ }
+ const formTabs=$$('[data-form-tab]',form);
+ const formPanes=$$('[data-form-pane]',form);
+ const showFormTab=idx=>{
+  formTabs.forEach((t,i)=>{const active=i===idx;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});
+  formPanes.forEach((p,i)=>{p.classList.toggle('active',i===idx);});
+ };
+ formTabs.forEach((t,i)=>t.addEventListener('click',()=>showFormTab(i)));
+ $$('[data-form-next]',form).forEach(b=>b.addEventListener('click',()=>showFormTab(Number(b.dataset.formNext))));
+ $$('[data-form-prev]',form).forEach(b=>b.addEventListener('click',()=>showFormTab(Number(b.dataset.formPrev))));
+ const defSvc=form.dataset.defaultService;
+ if(defSvc&&form.elements.service)form.elements.service.value=defSvc;
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const invalid=[...form.elements].find(el=>el.willValidate&&!el.checkValidity());
+  if(invalid){
+   const pane=invalid.closest('[data-form-pane]');
+   if(pane)showFormTab(Number(pane.dataset.formPane));
+   form.reportValidity();
+   return;
+  }
+  const data=new FormData(form);
+  if(data.get('website'))return;
+  const fields=[
+   ['SERVICE REQUIRED','service'],['ESTIMATED VOLUME','volume'],['EXPECTED TURNAROUND','turnaround'],
+   ['YOUR NAME','name'],['COMPANY','company'],['BUSINESS EMAIL','email'],['PHONE','phone'],
+   ['CURRENT OWNER','owner'],['PRIOR OWNER / BUYER','buyer'],['PARCEL / APN','parcel'],['ORDER / REF #','reference'],
+   ['PROPERTY ADDRESS','address'],['CITY','city'],['STATE','state'],['COUNTY','county'],['NOTES / MESSAGE','message']
+  ];
+  const content='TNB TITLE SEARCH SERVICES\nInquiry draft — prepared locally, not submitted\n\n'+fields.map(([label,k])=>label+': '+(data.get(k)||'Not specified')).join('\n\n');
+  const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='TNB-title-research-inquiry.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('#form-status').textContent='Your inquiry draft has been downloaded. This presentation website does not send or save your information. Share it with TNB at info@tnbtss.com.';
+ });
+}
+$('#service-quote')?.addEventListener('click',e=>{const selected=e.currentTarget.dataset.selected||'Full Title Search';try{sessionStorage.setItem('tnb-service',selected);}catch{}if(form&&form.elements.service)form.elements.service.value=selected;});
+if(form){let selected;try{selected=sessionStorage.getItem('tnb-service');}catch{}if(selected&&form.elements.service){form.elements.service.value=selected;try{sessionStorage.removeItem('tnb-service');}catch{}}}
 const policies={privacy:['Privacy notice','This website is a static demonstration for TNB Title Search Services. The inquiry form prepares a text file in your browser. It does not transmit submissions to TNB or store them on a server.','No analytics, advertising cookies, or embedded third-party tracking tools have been added. Fonts are served locally. A temporary sessionStorage value remembers a service selection between pages.','Before a public business launch, TNB should replace this draft notice with approved details covering the business contact, actual inquiry handling, retention, visitor rights, and any hosting logs. Avoid including confidential property records in general inquiries.'],terms:['Terms of use','This website introduces TNB’s proposed title research and operational support services. Assignments, coverage, pricing, and delivery times are agreed individually.','Website information is not legal advice, a legal opinion, title insurance, or a guarantee of a property’s title. Research is limited to the agreed scope and available authorized records.','Stock media illustrates the design and does not depict TNB premises. Testimonial samples are illustrative layout content, not client endorsements. Final business terms must be approved before public launch.']};
 $$('[data-dialog]').forEach(b=>b.addEventListener('click',()=>{const data=policies[b.dataset.dialog];$('#policy-title').textContent=data[0];$('#policy-body').replaceChildren(...data.slice(1).map(t=>{const el=document.createElement('p');el.textContent=t;return el;}));$('#policy-dialog').showModal();}));$('.dialog-close')?.addEventListener('click',()=>$('#policy-dialog').close());$('#policy-dialog')?.addEventListener('click',e=>{if(e.target===$('#policy-dialog'))$('#policy-dialog').close();});
 if($('#year'))$('#year').textContent=new Date().getFullYear();
