@@ -64,20 +64,39 @@ if(form){
   const data=new FormData(form);
   if(data.get('website'))return;
   const fields=[
-   ['SERVICE REQUIRED','service'],['ESTIMATED VOLUME','volume'],['EXPECTED TURNAROUND','turnaround'],
-   ['YOUR NAME','name'],['COMPANY','company'],['BUSINESS EMAIL','email'],['PHONE','phone'],
-   ['CURRENT OWNER','owner'],['PRIOR OWNER / BUYER','buyer'],['PARCEL / APN','parcel'],['ORDER / REF #','reference'],
-   ['PROPERTY ADDRESS','address'],['CITY','city'],['STATE','state'],['COUNTY','county'],['NOTES / MESSAGE','message']
+   ['DATE ORDERED','dateOrdered'],['NEEDED BY DATE','neededByDate'],
+   ['COMPANY NAME','company'],['PHONE NUMBER','phone'],['EMAIL','email'],['FAX','fax'],
+   ['TYPE OF SEARCH','searchType'],['OWNER NAME','owner'],['BUYER NAME','buyer'],
+   ['PROPERTY ADDRESS','address'],['CITY','city'],['STATE','state'],['COUNTY','county'],['YOUR NOTES','message']
   ];
-  const content='TNB TITLE SEARCH SERVICES\nInquiry draft — prepared locally, not submitted\n\n'+fields.map(([label,k])=>label+': '+(data.get(k)||'Not specified')).join('\n\n');
+  const content='TNB TITLE SEARCH SERVICES\nOrder inquiry draft — prepared locally, not submitted\n\n'+fields.map(([label,k])=>label+': '+(data.get(k)||'Not specified')).join('\n\n');
   const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=url;a.download='TNB-title-research-inquiry.txt';a.click();
+  a.href=url;a.download='TNB-order-inquiry.txt';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('#form-status').textContent='Your inquiry draft has been downloaded. This presentation website does not send or save your information. Share it with TNB at orders@tnbtss.com.';
+  $('#form-status').textContent='Your order draft has been downloaded. Share it with TNB at orders@tnbtss.com.';
  });
 }
+$$('.common-contact-form').forEach(cf=>{
+ const defSvc=cf.dataset.defaultService;
+ if(defSvc&&cf.elements.service)cf.elements.service.value=defSvc;
+ cf.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!cf.reportValidity())return;
+  const data=new FormData(cf);
+  if(data.get('website'))return;
+  const fields=[['YOUR NAME','name'],['BUSINESS / COMPANY','company'],['EMAIL','email'],['PHONE NUMBER','phone'],['SERVICE','service'],['MESSAGE','message']];
+  const content='TNB TITLE SEARCH SERVICES\nContact inquiry draft — prepared locally, not submitted\n\n'+fields.map(([label,k])=>label+': '+(data.get(k)||'Not specified')).join('\n\n');
+  const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='TNB-contact-inquiry.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const st=$('.form-status',cf);
+  if(st)st.textContent='Your inquiry draft has been downloaded. Share it with TNB at orders@tnbtss.com.';
+ });
+});
 $('#service-quote')?.addEventListener('click',e=>{const selected=e.currentTarget.dataset.selected||'Full Title Search';try{sessionStorage.setItem('tnb-service',selected);}catch{}if(form&&form.elements.service)form.elements.service.value=selected;});
 if(form){let selected;try{selected=sessionStorage.getItem('tnb-service');}catch{}if(selected&&form.elements.service){form.elements.service.value=selected;try{sessionStorage.removeItem('tnb-service');}catch{}}}
 const policies={privacy:['Privacy notice','This website is a static demonstration for TNB Title Search Services. The inquiry form prepares a text file in your browser. It does not transmit submissions to TNB or store them on a server.','No analytics, advertising cookies, or embedded third-party tracking tools have been added. Fonts are served locally. A temporary sessionStorage value remembers a service selection between pages.','Before a public business launch, TNB should replace this draft notice with approved details covering the business contact, actual inquiry handling, retention, visitor rights, and any hosting logs. Avoid including confidential property records in general inquiries.'],terms:['Terms of use','This website introduces TNB’s proposed title research and operational support services. Assignments, coverage, pricing, and delivery times are agreed individually.','Website information is not legal advice, a legal opinion, title insurance, or a guarantee of a property’s title. Research is limited to the agreed scope and available authorized records.','Stock media illustrates the design and does not depict TNB premises. Testimonial samples are illustrative layout content, not client endorsements. Final business terms must be approved before public launch.']};
