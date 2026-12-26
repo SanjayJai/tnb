@@ -75,7 +75,7 @@ if(form){
   const a=document.createElement('a');
   a.href=url;a.download='TNB-title-research-inquiry.txt';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('#form-status').textContent='Your inquiry draft has been downloaded. This presentation website does not send or save your information. Share it with TNB at info@tnbtss.com.';
+  $('#form-status').textContent='Your inquiry draft has been downloaded. This presentation website does not send or save your information. Share it with TNB at orders@tnbtss.com.';
  });
 }
 $('#service-quote')?.addEventListener('click',e=>{const selected=e.currentTarget.dataset.selected||'Full Title Search';try{sessionStorage.setItem('tnb-service',selected);}catch{}if(form&&form.elements.service)form.elements.service.value=selected;});
