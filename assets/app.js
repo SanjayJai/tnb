@@ -75,7 +75,7 @@ if(form){
   const a=document.createElement('a');
   a.href=url;a.download='TNB-order-inquiry.txt';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('#form-status').textContent='Your order draft has been downloaded. Share it with TNB at orders@tnbtss.com.';
+  $('#form-status').textContent='Your order draft has been downloaded. Share it with TNB at info@tnbtss.com.';
  });
 }
 $$('.common-contact-form').forEach(cf=>{
@@ -94,7 +94,7 @@ $$('.common-contact-form').forEach(cf=>{
   a.href=url;a.download='TNB-contact-inquiry.txt';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   const st=$('.form-status',cf);
-  if(st)st.textContent='Your inquiry draft has been downloaded. Share it with TNB at orders@tnbtss.com.';
+  if(st)st.textContent='Your inquiry draft has been downloaded. Share it with TNB at info@tnbtss.com.';
  });
 });
 $('#service-quote')?.addEventListener('click',e=>{const selected=e.currentTarget.dataset.selected||'Full Title Search';try{sessionStorage.setItem('tnb-service',selected);}catch{}if(form&&form.elements.service)form.elements.service.value=selected;});
